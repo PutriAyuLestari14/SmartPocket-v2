@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Data Nasabah - Admin Smart Pocket</title>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -210,38 +211,24 @@
                                                     title="Lihat Mutasi Nasabah">
                                                     <i class="fas fa-eye text-xs"></i>
                                                 </button>
-                                                <form
-                                                    action="{{ route('admin.nasabah.pindahkanSaldo', $n->id_nasabah) }}"
-                                                    method="POST"
-                                                    onsubmit="return confirm('Yakin memindahkan saldo mengendap ke Pendapatan Usaha?')">
+                                                
+                                                <form action="{{ route('admin.nasabah.pindahkanSaldo', $n->id_nasabah) }}" method="POST" class="form-pindah-saldo">
                                                     @csrf
-
-                                                    <button
-                                                        type="submit"
-                                                        class="w-8 h-8 bg-amber-50 hover:bg-amber-500 hover:text-white text-amber-600 rounded-lg flex items-center justify-center transition-colors"
-                                                        title="Pindahkan Saldo">
+                                                    <button type="button" onclick="confirmPindahSaldo(this.closest('form'))" class="w-8 h-8 bg-amber-50 hover:bg-amber-500 hover:text-white text-amber-600 rounded-lg flex items-center justify-center transition-colors" title="Pindahkan Saldo">
                                                         <i class="fas fa-wallet text-xs"></i>
                                                     </button>
                                                 </form>
 
                                                 @if($n->status === 'aktif')
-                                                    <form
-                                                        action="{{ route('admin.nasabah.destroy', $n->id_nasabah) }}"
-                                                        method="POST"
-                                                        onsubmit="return confirm('⚠️ PERINGATAN!\n\nApakah Anda yakin ingin menghapus nasabah ini?\n\nNama: {{ $n->nama }}\nNo. Rek: {{ $n->rekening->no_rek ?? '-' }}\n\nData yang dihapus tidak dapat dikembalikan!')">
+                                                    <form action="{{ route('admin.nasabah.destroy', $n->id_nasabah) }}" method="POST" class="form-hapus-nasabah" data-nama="{{ $n->nama }}" data-rek="{{ $n->rekening->no_rek ?? '-' }}">
                                                         @csrf
                                                         @method('DELETE')
-
-                                                        <button
-                                                            type="submit"
-                                                            class="w-8 h-8 bg-red-50 hover:bg-red-600 hover:text-white text-red-600 rounded-lg flex items-center justify-center transition-colors"
-                                                            title="Tutup Rekening">
+                                                        <button type="button" onclick="confirmHapusNasabah(this.closest('form'))" class="w-8 h-8 bg-red-50 hover:bg-red-600 hover:text-white text-red-600 rounded-lg flex items-center justify-center transition-colors" title="Tutup Rekening">
                                                             <i class="fas fa-trash text-xs"></i>
                                                         </button>
                                                     </form>
                                                 @endif
                                             </div>
-
                                         </td>
                                     </tr>
                                 @empty
@@ -301,18 +288,18 @@
                                         <i class="fas fa-eye text-[10px]"></i> Mutasi
                                     </button>
                                     
-                                    <form action="{{ route('admin.nasabah.pindahkanSaldo', $n->id_nasabah) }}" method="POST" onsubmit="return confirm('Yakin memindahkan saldo mengendap ke Pendapatan Usaha?')" class="flex-1">
+                                    <form action="{{ route('admin.nasabah.pindahkanSaldo', $n->id_nasabah) }}" method="POST" class="form-pindah-saldo flex-1">
                                         @csrf
-                                        <button type="submit" class="w-full py-2 bg-amber-50 hover:bg-amber-500 hover:text-white text-amber-600 rounded-xl flex items-center justify-center gap-1.5 text-[11px] font-bold transition-colors" title="Pindahkan Saldo">
+                                        <button type="button" onclick="confirmPindahSaldo(this.closest('form'))" class="w-full py-2 bg-amber-50 hover:bg-amber-500 hover:text-white text-amber-600 rounded-xl flex items-center justify-center gap-1.5 text-[11px] font-bold transition-colors" title="Pindahkan Saldo">
                                             <i class="fas fa-wallet text-[10px]"></i> Saldo
                                         </button>
                                     </form>
 
                                     @if($n->status === 'aktif')
-                                        <form action="{{ route('admin.nasabah.destroy', $n->id_nasabah) }}" method="POST" onsubmit="return confirm('⚠️ PERINGATAN!\n\nApakah Anda yakin ingin menghapus nasabah ini?\n\nNama: {{ $n->nama }}\nNo. Rek: {{ $n->rekening->no_rek ?? '-' }}\n\nData yang dihapus tidak dapat dikembalikan!')" class="flex-1">
+                                        <form action="{{ route('admin.nasabah.destroy', $n->id_nasabah) }}" method="POST" class="form-hapus-nasabah flex-1" data-nama="{{ $n->nama }}" data-rek="{{ $n->rekening->no_rek ?? '-' }}">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="w-full py-2 bg-red-50 hover:bg-red-600 hover:text-white text-red-600 rounded-xl flex items-center justify-center gap-1.5 text-[11px] font-bold transition-colors" title="Tutup Rekening">
+                                            <button type="button" onclick="confirmHapusNasabah(this.closest('form'))" class="w-full py-2 bg-red-50 hover:bg-red-600 hover:text-white text-red-600 rounded-xl flex items-center justify-center gap-1.5 text-[11px] font-bold transition-colors" title="Tutup Rekening">
                                                 <i class="fas fa-trash text-[10px]"></i> Hapus
                                             </button>
                                         </form>
@@ -667,18 +654,97 @@
                 card.style.display = text.includes(keyword) ? '' : 'none';
             });
         });
+
+        /* ===================================================== */
+        /* FUNGSI POP-UP MODERN (SWEETALERT) UNTUK AKSI          */
+        /* ===================================================== */
+        
+        function confirmPindahSaldo(form) {
+            Swal.fire({
+                title: 'Pindahkan Saldo?',
+                text: "Sisa saldo mengendap akan dipindahkan ke Pendapatan Usaha.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#15803d', // primary green
+                cancelButtonColor: '#64748b', // slate
+                confirmButtonText: '<i class="fas fa-check mr-1"></i> Ya, Pindahkan!',
+                cancelButtonText: 'Batal',
+                customClass: {
+                    popup: 'rounded-2xl',
+                    title: 'text-lg font-black text-slate-900',
+                    htmlContainer: 'text-sm font-semibold text-slate-600',
+                    confirmButton: 'rounded-xl px-5 py-2.5 font-bold text-sm',
+                    cancelButton: 'rounded-xl px-5 py-2.5 font-bold text-sm'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        }
+
+        function confirmHapusNasabah(form) {
+            const nama = form.getAttribute('data-nama');
+            const rek = form.getAttribute('data-rek');
+
+            Swal.fire({
+                title: 'Tutup Rekening?',
+                html: `Apakah Anda yakin ingin menghapus nasabah <b>${nama}</b> (${rek})?<br><br><span class="text-red-500 font-bold text-xs">Data yang dihapus tidak dapat dikembalikan!</span>`,
+                icon: 'error',
+                showCancelButton: true,
+                confirmButtonColor: '#dc2626', // red
+                cancelButtonColor: '#64748b', // slate
+                confirmButtonText: '<i class="fas fa-trash mr-1"></i> Ya, Hapus!',
+                cancelButtonText: 'Batal',
+                customClass: {
+                    popup: 'rounded-2xl',
+                    title: 'text-lg font-black text-slate-900',
+                    htmlContainer: 'text-sm font-semibold text-slate-600',
+                    confirmButton: 'rounded-xl px-5 py-2.5 font-bold text-sm',
+                    cancelButton: 'rounded-xl px-5 py-2.5 font-bold text-sm'
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    form.submit();
+                }
+            });
+        }
     </script>
 
-    <!-- POPUP NOTIFIKASI DARI LARAVEL -->
+    <!-- POPUP NOTIFIKASI DARI LARAVEL (DIUBAH KE SWEETALERT) -->
     @if (session('error'))
         <script>
-            alert(@json(session('error')));
+            Swal.fire({
+                icon: 'error',
+                title: 'Gagal!',
+                text: @json(session('error')),
+                confirmButtonColor: '#dc2626',
+                confirmButtonText: 'Tutup',
+                customClass: {
+                    popup: 'rounded-2xl',
+                    title: 'text-lg font-black text-slate-900',
+                    htmlContainer: 'text-sm font-semibold text-slate-600',
+                    confirmButton: 'rounded-xl px-5 py-2.5 font-bold text-sm'
+                }
+            });
         </script>
     @endif
 
     @if (session('success'))
         <script>
-            alert(@json(session('success')));
+            Swal.fire({
+                icon: 'success',
+                title: 'Berhasil!',
+                text: @json(session('success')),
+                confirmButtonColor: '#15803d',
+                confirmButtonText: 'Tutup',
+                customClass: {
+                    popup: 'rounded-2xl',
+                    title: 'text-lg font-black text-slate-900',
+                    htmlContainer: 'text-sm font-semibold text-slate-600',
+                    confirmButton: 'rounded-xl px-5 py-2.5 font-bold text-sm'
+                }
+            });
         </script>
     @endif
 </body>
