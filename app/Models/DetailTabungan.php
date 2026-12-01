@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Models;
+use App\Models\Petugas;
 
 use Illuminate\Database\Eloquent\Model;
 
@@ -29,7 +30,7 @@ class DetailTabungan extends Model
 
     public function petugas()
     {
-        return $this->belongsTo(User::class, 'id_petugas');
+        return $this->belongsTo(Petugas::class, 'id_petugas', 'id_petugas');
     }
 
     public function jenisTransaksi()

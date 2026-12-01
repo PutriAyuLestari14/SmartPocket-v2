@@ -12,7 +12,9 @@ class Petugas extends Model
     protected $fillable = [
         'username',
         'nama_lengkap',
+        'kelas',
         'role',
+        'status',
     ];
 
     public function user()

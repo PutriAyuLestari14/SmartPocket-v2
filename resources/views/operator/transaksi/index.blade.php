@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -33,9 +34,6 @@
     </script>
 
     <style>
-        /* ===== SKALA TAMPILAN (ZOOM) =====
-           Ubah angka 0.9 untuk mengatur ukuran tampilan di desktop.
-           0.9 = 90% | 1 = 100% | 0.85 = 85%. Tidak berlaku di HP/tablet. */
         @media (min-width: 1024px) { html { zoom: 0.9; } }
 
         body { background-color: #FAFAFA; font-family: 'Plus Jakarta Sans', sans-serif; }
@@ -58,7 +56,6 @@
             box-shadow: 0 8px 24px -8px rgba(15, 23, 42, .07);
         }
 
-        /* input & select seragam untuk semua halaman operator */
         .field {
             width: 100%;
             padding: .625rem 1rem;
@@ -70,7 +67,6 @@
         }
         .field:focus { outline: none; background: #fff; border-color: #15803d; box-shadow: 0 0 0 3px rgba(21, 128, 61, .15); }
 
-        /* sapaan di sidebar disembunyikan di layar yang pendek supaya menu tidak terpotong */
         @media (max-height: 760px) { .sb-greeting { display: none; } }
     </style>
 </head>
@@ -104,12 +100,11 @@
     <div id="sidebarBackdrop" onclick="toggleSidebar()"
          class="fixed inset-0 bg-primaryDark/50 backdrop-blur-sm z-30 hidden lg:hidden transition-opacity"></div>
 
-    <!-- ===================== SIDEBAR ===================== -->
+    <!-- SIDEBAR -->
     <aside id="sidebar"
            class="fixed inset-y-0 left-0 w-72 p-3 lg:p-4 z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-300 ease-in-out">
         <div class="h-full bg-white rounded-3xl border border-slate-200/80 shadow-xl shadow-slate-200/60 flex flex-col overflow-hidden">
 
-            <!-- Brand -->
             <div class="px-5 pt-5 flex items-center justify-between">
                 <div class="flex items-center gap-3">
                     <div class="w-10 h-10 gradient-vibrant rounded-xl flex items-center justify-center text-white shadow-lg shadow-primary/30">
@@ -125,13 +120,11 @@
                 </button>
             </div>
 
-            <!-- Sapaan -->
             <div class="sb-greeting px-5 pt-6">
                 <p class="text-2xl font-black text-slate-900 leading-tight tracking-tight">Halo, {{ $namaDepan }}!</p>
                 <p class="text-xs text-slate-500 font-medium mt-1">Siap melayani nasabah hari ini.</p>
             </div>
 
-            <!-- Menu -->
             <nav class="px-3 pt-5 pb-2 flex-1 overflow-y-auto space-y-1">
                 <p class="px-3 pb-1 text-[10px] font-black text-slate-400 uppercase tracking-widest">Menu Utama</p>
 
@@ -148,7 +141,6 @@
                 @endforeach
             </nav>
 
-            <!-- Profil + logout -->
             <div class="m-3 p-2.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-center gap-3">
                 <div class="w-10 h-10 rounded-full overflow-hidden gradient-vibrant text-white font-black text-sm flex items-center justify-center border-2 border-white shadow-md shadow-primary/20 flex-shrink-0">
                     {{ $inisial }}
@@ -168,7 +160,7 @@
         </div>
     </aside>
 
-    <!-- ===================== TOP BAR (mobile) ===================== -->
+    <!-- TOP BAR MOBILE -->
     <div class="lg:hidden bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-3 py-2.5 flex items-center justify-between sticky top-0 z-20 shadow-sm">
         <div class="flex items-center gap-2.5 min-w-0">
             <button onclick="toggleSidebar()" aria-label="Buka menu"
@@ -195,10 +187,9 @@
         </a>
     </div>
 
-    <!-- ===================== KONTEN ===================== -->
+    <!-- KONTEN -->
     <main class="lg:ml-72 p-4 sm:p-6 lg:p-8 lg:pl-4 min-w-0">
 
-        <!-- Judul halaman -->
         <header class="flex items-center justify-between gap-4 mb-6">
             <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-2.5">
@@ -225,13 +216,13 @@
             </div>
         </header>
 
-        <!-- Pesan sukses / error dari controller -->
         @if(session('success'))
             <div class="mb-5 p-4 bg-mintLight border border-primary/20 rounded-2xl flex items-start gap-3">
                 <span class="w-8 h-8 bg-primary rounded-xl flex items-center justify-center flex-shrink-0"><i class="fas fa-check text-white text-xs"></i></span>
                 <p class="text-sm font-bold text-primaryDark pt-1">{{ session('success') }}</p>
             </div>
         @endif
+
         @if(session('error'))
             <div class="mb-5 p-4 bg-red-50 border border-red-200 rounded-2xl flex items-start gap-3">
                 <span class="w-8 h-8 bg-red-500 rounded-xl flex items-center justify-center flex-shrink-0"><i class="fas fa-exclamation text-white text-xs"></i></span>
@@ -240,7 +231,7 @@
         @endif
 
 @php
-    // ---------- Olah satu transaksi menjadi data siap tampil ----------
+    // Olah satu transaksi menjadi data siap tampil.
     $olah = function ($item) {
         $lain   = (bool) ($item->is_pendapatan_lain_lain ?? false);
         $ket    = strtolower(trim((string) ($item->keterangan ?? '')));
@@ -257,23 +248,42 @@
         $status = $item->status;
         $sCls   = 'bg-slate-100 text-slate-700 border-slate-200';
         $sIcon  = null;
-        if ($status == 'berhasil')                         { $sCls = 'bg-mintLight text-primary border-primary/20';  $sIcon = 'check-circle'; }
-        elseif ($status == 'pending')                      { $sCls = 'bg-amber-50 text-amber-700 border-amber-200';  $sIcon = 'clock'; }
-        elseif (in_array($status, ['ditolak', 'gagal']))   { $sCls = 'bg-rose-50 text-rose-700 border-rose-200';     $sIcon = 'times-circle'; }
+
+        if ($status == 'berhasil') {
+            $sCls = 'bg-mintLight text-primary border-primary/20';
+            $sIcon = 'check-circle';
+        } elseif ($status == 'pending') {
+            $sCls = 'bg-amber-50 text-amber-700 border-amber-200';
+            $sIcon = 'clock';
+        } elseif (in_array($status, ['ditolak', 'gagal'])) {
+            $sCls = 'bg-rose-50 text-rose-700 border-rose-200';
+            $sIcon = 'times-circle';
+        }
 
         $tgl = \Carbon\Carbon::parse($item->tanggal_transaksi);
 
         return (object) [
-            'bagi' => $bagi, 'lain' => $lain, 'setor' => $setor, 'tarik' => $tarik,
-            'jenisLabel' => $jenis[0], 'jenisIcon' => $jenis[1], 'jenisClass' => $jenis[2],
-            'statusText' => ucfirst($status), 'statusClass' => $sCls, 'statusIcon' => $sIcon,
-            'nominal'    => 'Rp ' . number_format($item->jumlah, 0, ',', '.'),
-            'nama'       => $item->rekening->nasabah->nama ?? 'Data Tidak Ditemukan',
-            'noRek'      => $item->rekening->no_rek ?? '-',
-            'inisial'    => strtoupper(substr($item->rekening->nasabah->nama ?? 'N', 0, 1)),
-            'jam'        => $tgl->copy()->timezone('Asia/Jakarta')->format('H:i') . ' WIB',
-            'tanggal'    => $tgl->format('d M Y'),
-            'bulan'      => $tgl->copy()->locale('id')->translatedFormat('F Y'),
+            'bagi' => $bagi,
+            'lain' => $lain,
+            'setor' => $setor,
+            'tarik' => $tarik,
+            'jenisLabel' => $jenis[0],
+            'jenisIcon' => $jenis[1],
+            'jenisClass' => $jenis[2],
+            'statusText' => ucfirst($status),
+            'statusClass' => $sCls,
+            'statusIcon' => $sIcon,
+            'nominal' => 'Rp ' . number_format($item->jumlah, 0, ',', '.'),
+            'nama' => $item->rekening->nasabah->nama ?? 'Data Tidak Ditemukan',
+            'noRek' => $item->rekening->no_rek ?? '-',
+            'inisial' => strtoupper(substr($item->rekening->nasabah->nama ?? 'N', 0, 1)),
+
+            // Nama teller yang tercatat pada transaksi.
+            'petugas' => $item->petugas->nama_lengkap ?? 'Tidak diketahui',
+
+            'jam' => $tgl->copy()->timezone('Asia/Jakarta')->format('H:i') . ' WIB',
+            'tanggal' => $tgl->format('d M Y'),
+            'bulan' => $tgl->copy()->locale('id')->translatedFormat('F Y'),
         ];
     };
 
@@ -282,7 +292,7 @@
 
 <div class="panel overflow-hidden">
 
-    <!-- Judul + filter -->
+    <!-- JUDUL + FILTER -->
     <div class="p-5 border-b border-slate-100 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div class="min-w-0">
             <h3 class="text-sm font-black text-slate-900">Riwayat Transaksi</h3>
@@ -309,13 +319,14 @@
         </form>
     </div>
 
-    <!-- Tabel desktop -->
+    <!-- TABEL DESKTOP -->
     <div class="hidden md:block overflow-x-auto">
         <table class="w-full">
             <thead class="bg-slate-50/80">
                 <tr>
                     <th class="px-6 py-4 text-left text-[10px] font-black text-slate-500 uppercase tracking-wider" style="min-width: 140px;">Waktu</th>
                     <th class="px-6 py-4 text-left text-[10px] font-black text-slate-500 uppercase tracking-wider">Nasabah</th>
+                    <th class="px-6 py-4 text-left text-[10px] font-black text-slate-500 uppercase tracking-wider">Petugas</th>
                     <th class="px-6 py-4 text-left text-[10px] font-black text-slate-500 uppercase tracking-wider">Jenis</th>
                     <th class="px-6 py-4 text-right text-[10px] font-black text-slate-500 uppercase tracking-wider" style="min-width: 130px;">Tarik</th>
                     <th class="px-6 py-4 text-right text-[10px] font-black text-slate-500 uppercase tracking-wider" style="min-width: 130px;">Setor</th>
@@ -323,6 +334,7 @@
                     <th class="px-6 py-4 text-center text-[10px] font-black text-slate-500 uppercase tracking-wider">Status</th>
                 </tr>
             </thead>
+
             <tbody class="divide-y divide-slate-100">
                 @forelse($transaksi as $item)
                     @php $r = $olah($item); @endphp
@@ -349,6 +361,18 @@
                             </div>
                         </td>
 
+                        <!-- NAMA PETUGAS -->
+                        <td class="px-6 py-4 align-middle">
+                            <div class="flex items-center gap-2">
+                                <div class="w-7 h-7 rounded-lg bg-mintLight flex items-center justify-center text-primary flex-shrink-0">
+                                    <i class="fas fa-user text-[10px]"></i>
+                                </div>
+                                <p class="text-xs font-bold text-slate-700 whitespace-nowrap">
+                                    {{ $r->petugas }}
+                                </p>
+                            </div>
+                        </td>
+
                         <td class="px-6 py-4 align-middle">
                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black border {{ $r->jenisClass }}">
                                 <i class="fas fa-{{ $r->jenisIcon }} text-[8px]"></i> {{ $r->jenisLabel }}
@@ -356,26 +380,44 @@
                         </td>
 
                         <td class="px-6 py-4 text-right align-middle">
-                            @if($r->tarik)<span class="text-sm font-black text-rose-600">{{ $r->nominal }}</span>@else<span class="text-slate-300 text-sm font-medium">&mdash;</span>@endif
+                            @if($r->tarik)
+                                <span class="text-sm font-black text-rose-600">{{ $r->nominal }}</span>
+                            @else
+                                <span class="text-slate-300 text-sm font-medium">&mdash;</span>
+                            @endif
                         </td>
+
                         <td class="px-6 py-4 text-right align-middle">
-                            @if($r->setor)<span class="text-sm font-black text-primary">{{ $r->nominal }}</span>@else<span class="text-slate-300 text-sm font-medium">&mdash;</span>@endif
+                            @if($r->setor)
+                                <span class="text-sm font-black text-primary">{{ $r->nominal }}</span>
+                            @else
+                                <span class="text-slate-300 text-sm font-medium">&mdash;</span>
+                            @endif
                         </td>
+
                         <td class="px-6 py-4 text-right align-middle">
-                            @if($r->lain)<span class="text-sm font-black text-sky-600">{{ $r->nominal }}</span>@else<span class="text-slate-300 text-sm font-medium">&mdash;</span>@endif
+                            @if($r->lain)
+                                <span class="text-sm font-black text-sky-600">{{ $r->nominal }}</span>
+                            @else
+                                <span class="text-slate-300 text-sm font-medium">&mdash;</span>
+                            @endif
                         </td>
 
                         <td class="px-6 py-4 text-center align-middle">
                             <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black border {{ $r->statusClass }}">
-                                @if($r->statusIcon)<i class="fas fa-{{ $r->statusIcon }} text-[8px]"></i>@endif
+                                @if($r->statusIcon)
+                                    <i class="fas fa-{{ $r->statusIcon }} text-[8px]"></i>
+                                @endif
                                 {{ $r->statusText }}
                             </span>
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="px-6 py-14 text-center">
-                            <div class="w-12 h-12 bg-mintLight rounded-2xl flex items-center justify-center mx-auto mb-3 text-primary"><i class="fas fa-receipt text-lg"></i></div>
+                        <td colspan="8" class="px-6 py-14 text-center">
+                            <div class="w-12 h-12 bg-mintLight rounded-2xl flex items-center justify-center mx-auto mb-3 text-primary">
+                                <i class="fas fa-receipt text-lg"></i>
+                            </div>
                             <p class="text-sm font-bold text-primary">{{ $adaFilter ? 'Tidak ada transaksi yang cocok' : 'Belum ada data transaksi' }}</p>
                             <p class="text-xs text-slate-400 mt-1">{{ $adaFilter ? 'Coba ubah atau reset filter.' : 'Data akan muncul setelah ada aktivitas setoran, penarikan, atau pendapatan lainnya.' }}</p>
                         </td>
@@ -385,10 +427,11 @@
         </table>
     </div>
 
-    <!-- Kartu mobile -->
+    <!-- KARTU MOBILE -->
     <div class="md:hidden divide-y divide-slate-100">
         @forelse($transaksi as $item)
             @php $r = $olah($item); @endphp
+
             <div class="p-4">
                 <div class="flex justify-between items-start gap-3 mb-3">
                     <div class="flex items-center gap-2.5 min-w-0 flex-1">
@@ -402,9 +445,18 @@
                     </div>
 
                     <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[9px] font-black border flex-shrink-0 {{ $r->statusClass }}">
-                        @if($r->statusIcon)<i class="fas fa-{{ $r->statusIcon }} text-[7px]"></i>@endif
+                        @if($r->statusIcon)
+                            <i class="fas fa-{{ $r->statusIcon }} text-[7px]"></i>
+                        @endif
                         {{ $r->statusText }}
                     </span>
+                </div>
+
+                <!-- NAMA PETUGAS MOBILE -->
+                <div class="flex items-center gap-2 mb-3 text-[11px] text-slate-500">
+                    <i class="fas fa-user text-primary"></i>
+                    <span>Dilayani oleh:</span>
+                    <span class="font-bold text-slate-700">{{ $r->petugas }}</span>
                 </div>
 
                 <div class="flex justify-between items-end gap-3">
@@ -413,7 +465,11 @@
                             <i class="fas fa-{{ $r->jenisIcon }} text-[8px]"></i> {{ $r->jenisLabel }}
                         </span>
                         <p class="text-[10px] text-slate-400 mt-1.5 font-bold">
-                            @if($r->bagi) {{ $r->bulan }} @else {{ $r->jam }} &middot; {{ $r->tanggal }} @endif
+                            @if($r->bagi)
+                                {{ $r->bulan }}
+                            @else
+                                {{ $r->jam }} &middot; {{ $r->tanggal }}
+                            @endif
                         </p>
                     </div>
 
@@ -424,14 +480,16 @@
             </div>
         @empty
             <div class="px-4 py-14 text-center">
-                <div class="w-12 h-12 bg-mintLight rounded-2xl flex items-center justify-center mx-auto mb-3 text-primary"><i class="fas fa-receipt text-lg"></i></div>
+                <div class="w-12 h-12 bg-mintLight rounded-2xl flex items-center justify-center mx-auto mb-3 text-primary">
+                    <i class="fas fa-receipt text-lg"></i>
+                </div>
                 <p class="text-sm font-bold text-primary">{{ $adaFilter ? 'Tidak ada transaksi yang cocok' : 'Belum ada data transaksi' }}</p>
                 <p class="text-xs text-slate-400 mt-1">{{ $adaFilter ? 'Coba ubah atau reset filter.' : 'Data akan muncul setelah ada aktivitas.' }}</p>
             </div>
         @endforelse
     </div>
 
-    <!-- Pagination -->
+    <!-- PAGINATION -->
     @if(isset($transaksi) && $transaksi->hasPages())
         <div class="p-4 lg:p-5 border-t border-slate-100 flex flex-col sm:flex-row justify-between items-center gap-3">
             <p class="text-[11px] text-slate-500 font-semibold">
@@ -449,6 +507,7 @@
             document.getElementById('sidebar').classList.toggle('-translate-x-full');
             document.getElementById('sidebarBackdrop').classList.toggle('hidden');
         }
+
         document.addEventListener('keydown', function (e) {
             if (e.key === 'Escape' && !document.getElementById('sidebar').classList.contains('-translate-x-full') && window.innerWidth < 1024) toggleSidebar();
         });

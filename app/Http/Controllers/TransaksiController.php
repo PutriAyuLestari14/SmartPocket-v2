@@ -14,9 +14,9 @@ class TransaksiController extends Controller
         // Ambil transaksi yang bukan pending.
         $query = DetailTabungan::with([
             'jenisTransaksi',
-            'rekening.nasabah'
+            'rekening.nasabah',
+            'petugas'
         ])->where('status', '!=', 'pending');
-
         // Filter tanggal.
         if ($request->filled('tanggal')) {
             $query->whereDate(

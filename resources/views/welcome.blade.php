@@ -9,6 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 
     <style>
+        @media (min-width: 1024px) { html { zoom: 0.9; } }
         * { font-family: 'Inter', sans-serif; }
         html { scroll-behavior: smooth; }
         

@@ -251,7 +251,7 @@ class OperatorPeminjamanController extends Controller
         try {
             Log::info('getMutasiPerPinjaman called with ID: ' . $id_pinjaman);
 
-            $pinjaman = Peminjaman::with('nasabah')->findOrFail($id_pinjaman);
+            $pinjaman = Peminjaman::with(['nasabah', 'petugas'])->findOrFail($id_pinjaman);
             
             if (!$pinjaman) {
                 throw new \Exception('Pinjaman tidak ditemukan');
@@ -265,7 +265,8 @@ class OperatorPeminjamanController extends Controller
 
             Log::info('Pinjaman found: ' . json_encode($pinjaman->toArray()));
 
-            $angsurans = Angsuran::where('id_pinjaman', $id_pinjaman)
+            $angsurans = Angsuran::with('petugas')
+                ->where('id_pinjaman', $id_pinjaman)
                 ->where('jumlah_pokok', '>', 0)
                 ->orderBy('tanggal_pembayaran', 'asc')
                 ->get();
@@ -285,6 +286,7 @@ class OperatorPeminjamanController extends Controller
                 'kredit' => 0,
                 'jenis' => 'pencairan',
                 'jenis_display' => 'PENCAIRAN',
+                'petugas' => $pinjaman->petugas->nama_lengkap ?? '-',
                 'saldo' => $jumlahPinjaman,
             ];
             $totalDebet += $jumlahPinjaman;
@@ -308,6 +310,7 @@ class OperatorPeminjamanController extends Controller
                     'jasa' => (int)($angsuran->jumlah_jasa ?? 0),
                     'jenis' => 'pembayaran',
                     'jenis_display' => 'PEMBAYARAN',
+                    'petugas' => $angsuran->petugas->nama_lengkap ?? '-',
                     'saldo' => $saldoBerjalan,
                 ];
                 $totalKredit += $jumlahPokok;

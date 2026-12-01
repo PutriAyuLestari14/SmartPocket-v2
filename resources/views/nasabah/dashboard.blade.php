@@ -80,6 +80,13 @@
 
         /* sapaan di sidebar disembunyikan di layar yang pendek supaya menu tidak terpotong */
         @media (max-height: 760px) { .sb-greeting { display: none; } }
+
+        /* animasi popup konfirmasi logout */
+        @keyframes logoutPop {
+            from { opacity: 0; transform: scale(.92) translateY(8px); }
+            to   { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .logout-pop { animation: logoutPop .2s ease-out; }
     </style>
 </head>
 
@@ -296,9 +303,9 @@
                     <p class="text-xs font-black text-slate-800 truncate">{{ $user->name }}</p>
                     <p class="text-[10px] font-semibold text-slate-400 truncate capitalize">{{ $kategori }}</p>
                 </div>
-                <form method="POST" action="{{ route('logout') }}">
+                <form id="logoutForm" method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" title="Logout" aria-label="Logout"
+                    <button type="button" onclick="openLogoutModal()" title="Logout" aria-label="Logout"
                             class="w-8 h-8 rounded-xl bg-white border border-slate-200 text-slate-500 hover:bg-red-50 hover:text-red-600 hover:border-red-200 transition-all flex items-center justify-center">
                         <i class="fas fa-sign-out-alt text-xs"></i>
                     </button>
@@ -665,6 +672,31 @@
         </div>
     </main>
 
+    <!-- ===================== POPUP KONFIRMASI LOGOUT ===================== -->
+    <div id="logoutModal"
+         class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-sm"
+         role="dialog" aria-modal="true" aria-labelledby="logoutTitle"
+         onclick="if (event.target === this) closeLogoutModal()">
+        <div class="logout-pop bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 text-center">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-red-50 text-red-500 flex items-center justify-center mb-4">
+                <i class="fas fa-sign-out-alt text-xl"></i>
+            </div>
+            <h3 id="logoutTitle" class="text-lg font-black text-slate-900">Keluar dari akun?</h3>
+            <p class="text-sm text-slate-500 mt-1.5 leading-relaxed">Apakah Anda yakin ingin keluar dari Smart Pocket? Anda perlu login kembali untuk mengakses akun.</p>
+
+            <div class="mt-6 grid grid-cols-2 gap-3">
+                <button type="button" onclick="closeLogoutModal()"
+                        class="py-2.5 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold hover:bg-slate-200 transition-colors">
+                    Batal
+                </button>
+                <button type="button" onclick="confirmLogout()"
+                        class="py-2.5 rounded-xl bg-red-500 text-white text-sm font-bold shadow-md shadow-red-500/25 hover:bg-red-600 transition-colors">
+                    Ya, Keluar
+                </button>
+            </div>
+        </div>
+    </div>
+
     <script>
         function toggleSidebar() {
             const sidebar = document.getElementById('sidebar');
@@ -672,6 +704,24 @@
             sidebar.classList.toggle('-translate-x-full');
             backdrop.classList.toggle('hidden');
         }
+
+        // ----- Popup konfirmasi logout -----
+        function openLogoutModal() {
+            var m = document.getElementById('logoutModal');
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeLogoutModal() {
+            var m = document.getElementById('logoutModal');
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        }
+        function confirmLogout() {
+            document.getElementById('logoutForm').submit();
+        }
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') closeLogoutModal();
+        });
 
         (function () {
             var el = document.getElementById('aktivitasChart');

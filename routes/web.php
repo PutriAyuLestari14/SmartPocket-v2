@@ -10,6 +10,7 @@ use App\Http\Controllers\AdminLaporanController;
 use App\Http\Controllers\TabunganController;
 use App\Http\Controllers\AdminNasabahController;
 use App\Http\Controllers\AdminSaldoController;
+use App\Http\Controllers\AdminPetugasController;
 use App\Http\Controllers\OperatorController;
 use App\Http\Controllers\SetoranController;
 use App\Http\Controllers\PenarikanController;
@@ -47,6 +48,27 @@ Route::get('/', function () {
         Route::post('/saldo/proses', [AdminSaldoController::class, 'proses'])->name('admin.saldo.proses');
         Route::get('/nasabah/mutasi/{idNasabah}', [AdminSaldoController::class, 'mutasiNasabah'])
             ->name('admin.nasabah.mutasi');
+
+        Route::get('/petugas', [AdminPetugasController::class, 'index'])
+            ->name('admin.petugas.index');
+
+        Route::post('/petugas', [AdminPetugasController::class, 'store'])
+            ->name('admin.petugas.store');
+
+        // EDIT TELLER
+        Route::get('/petugas/{id}/edit', [AdminPetugasController::class, 'edit'])
+            ->name('admin.petugas.edit');
+
+        // UPDATE TELLER
+        Route::put('/petugas/{id}', [AdminPetugasController::class, 'update'])
+            ->name('admin.petugas.update');
+
+        // NONAKTIFKAN TELLER
+        Route::delete('/petugas/{id}', [AdminPetugasController::class, 'destroy'])
+            ->name('admin.petugas.destroy');
+
+        Route::patch('/petugas/{id}/status', [AdminPetugasController::class, 'toggleStatus'])
+            ->name('admin.petugas.toggle-status');
 
         // --- ROUTE BAGI HASIL OTOMATIS (New) ---
         // Halaman Preview/Simulasi Bagi Hasil

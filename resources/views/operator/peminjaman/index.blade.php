@@ -481,6 +481,7 @@
                                 <th class="px-3 py-3 text-left font-black text-slate-500 uppercase text-[10px] tracking-wider">Nama</th>
                                 <th class="px-3 py-3 text-center font-black text-slate-500 uppercase text-[10px] tracking-wider w-24">Tanggal</th>
                                 <th class="px-3 py-3 text-center font-black text-slate-500 uppercase text-[10px] tracking-wider w-28">Jenis</th>
+                                <th class="px-3 py-3 text-center font-black text-slate-500 uppercase text-[10px] tracking-wider w-28">Petugas</th>
                                 <th class="px-3 py-3 text-right font-black text-slate-500 uppercase text-[10px] tracking-wider w-28">Debet</th>
                                 <th class="px-3 py-3 text-right font-black text-slate-500 uppercase text-[10px] tracking-wider w-28">Kredit</th>
                                 <th class="px-3 py-3 text-right font-black text-slate-500 uppercase text-[10px] tracking-wider w-32">Saldo</th>
@@ -489,7 +490,7 @@
                         <tbody id="modalTableBody" class="divide-y divide-slate-100"></tbody>
                         <tfoot class="bg-mintLight border-t-2 border-primary">
                             <tr>
-                                <th colspan="4" class="px-3 py-3 text-left font-black text-primary uppercase text-[10px] tracking-wider">Total</th>
+                                <th colspan="5" class="px-3 py-3 text-left font-black text-primary uppercase text-[10px] tracking-wider">Total</th>
                                 <th class="px-3 py-3 text-right font-black text-primary text-[10px]" id="totalDebet">0</th>
                                 <th class="px-3 py-3 text-right font-black text-primary text-[10px]" id="totalKredit">0</th>
                                 <th class="px-3 py-3 text-right font-black text-primary text-[10px]" id="totalSaldo">0</th>
@@ -548,7 +549,7 @@
 
                 if (!data.success) {
                     content.classList.remove('hidden');
-                    tableBody.innerHTML = `<tr><td colspan="7" class="px-4 py-6 text-center text-sm text-red-600">${esc(data.message || 'Data tidak ditemukan')}</td></tr>`;
+                    tableBody.innerHTML = `<tr><td colspan="8" class="px-4 py-6 text-center text-sm text-red-600">${esc(data.message || 'Data tidak ditemukan')}</td></tr>`;
                     return;
                 }
 
@@ -571,6 +572,9 @@
                         <td class="px-3 py-3 text-[10px] font-semibold text-slate-900">${esc(namaNasabah.substring(0, 15))}</td>
                         <td class="px-3 py-3 text-[10px] text-center text-slate-600">${esc(t.tanggal)}</td>
                         <td class="px-3 py-3 text-center">${badgeJenis}</td>
+                        <td class="px-3 py-3 text-center text-[10px] font-semibold text-slate-700 w-[130px] min-w-[130px]">
+                            ${esc(t.petugas || '-')}
+                        </td>
                         <td class="px-3 py-3 text-[10px] font-semibold text-right ${t.debit > 0 ? 'text-primary' : 'text-slate-400'}">${t.debit > 0 ? rp(t.debit) : '0'}</td>
                         <td class="px-3 py-3 text-[10px] font-semibold text-right ${t.kredit > 0 ? 'text-rose-600' : 'text-slate-400'}">${t.kredit > 0 ? rp(t.kredit) : '0'}</td>
                         <td class="px-3 py-3 text-[10px] font-black text-right text-slate-900 bg-slate-50">${rp(t.saldo)}</td>
@@ -587,7 +591,7 @@
                 console.error('Error fetching data:', err);
                 loading.classList.add('hidden');
                 content.classList.remove('hidden');
-                tableBody.innerHTML = '<tr><td colspan="7" class="px-4 py-6 text-center text-sm text-red-600">Gagal memuat data. Silakan coba lagi.</td></tr>';
+                tableBody.innerHTML = '<tr><td colspan="8" class="px-4 py-6 text-center text-sm text-red-600">Gagal memuat data. Silakan coba lagi.</td></tr>';
             });
     }
 

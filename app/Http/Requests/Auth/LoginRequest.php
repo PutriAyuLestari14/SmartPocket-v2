@@ -2,8 +2,10 @@
 
 namespace App\Http\Requests\Auth;
 
+
 use App\Models\Nasabah;
 use App\Models\User;
+use App\Models\Petugas;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Auth\Events\Lockout;
 use Illuminate\Contracts\Validation\ValidationRule;
@@ -54,25 +56,30 @@ class LoginRequest extends FormRequest
         $nasabah = Nasabah::where('no_rek', $login)->first();
 
         if ($nasabah) {
-            // Cek dulu apakah nasabah punya akun user
+
+            // Cek apakah nasabah punya akun user
             if (! $nasabah->user) {
                 RateLimiter::hit($this->throttleKey());
+
                 throw ValidationException::withMessages([
                     'username' => 'Akun nasabah tidak ditemukan. Silakan hubungi operator.',
                 ]);
             }
 
-            // Cek password secara manual biar bisa bedakan username vs password
+            // Cek password
             if (! Hash::check($password, $nasabah->user->password)) {
                 RateLimiter::hit($this->throttleKey());
+
                 throw ValidationException::withMessages([
                     'password' => 'Password salah. Silakan coba lagi.',
                 ]);
             }
 
-            // ✅ Password benar → login
+            // Password benar, login nasabah
             Auth::login($nasabah->user, $this->boolean('remember'));
+
             RateLimiter::clear($this->throttleKey());
+
             return;
         }
 
@@ -81,11 +88,12 @@ class LoginRequest extends FormRequest
         // ================================================================
         $user = User::where('username', $login)->first();
 
-        // Username ada di database
         if ($user) {
-            // Cek rolenya (hanya admin/operator yang boleh login lewat sini)
+
+            // Cek role
             if (! in_array($user->role, ['admin', 'operator'])) {
                 RateLimiter::hit($this->throttleKey());
+
                 throw ValidationException::withMessages([
                     'username' => 'Akun ini tidak memiliki akses untuk login.',
                 ]);
@@ -94,14 +102,33 @@ class LoginRequest extends FormRequest
             // Cek password
             if (! Hash::check($password, $user->password)) {
                 RateLimiter::hit($this->throttleKey());
+
                 throw ValidationException::withMessages([
                     'password' => 'Password salah. Silakan coba lagi.',
                 ]);
             }
 
-            // ✅ Password benar → login
+            // ============================================================
+            // CEK STATUS AKUN OPERATOR
+            // ============================================================
+            if ($user->role === 'operator') {
+
+                $petugas = Petugas::where('username', $user->username)->first();
+
+                if (! $petugas || $petugas->status !== 'aktif') {
+                    RateLimiter::hit($this->throttleKey());
+
+                    throw ValidationException::withMessages([
+                        'username' => 'Akun teller Anda sedang dinonaktifkan. Silakan hubungi Admin.',
+                    ]);
+                }
+            }
+
+            // Password benar dan status akun diizinkan, login
             Auth::login($user, $this->boolean('remember'));
+
             RateLimiter::clear($this->throttleKey());
+
             return;
         }
 
@@ -109,6 +136,7 @@ class LoginRequest extends FormRequest
         // SKENARIO C: Username / No Rekening tidak ditemukan
         // ================================================================
         RateLimiter::hit($this->throttleKey());
+
         throw ValidationException::withMessages([
             'username' => 'Nomor Rekening / Username tidak terdaftar. Periksa kembali.',
         ]);
